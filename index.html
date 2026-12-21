@@ -236,9 +236,9 @@ details summary{cursor:pointer;color:var(--mut)}
   function health(text) {
     const s = fold(text);
     if (/bardzo dobr/.test(s)) return '1';
-    if (/(mocno|bardzo|silnie) oslabion/.test(s)) return '4';
+    if (/(mocno|bardzo|silnie) oslabion|\bzl[yae]\b/.test(s)) return '4'; // „zły” = mocno osłabiony (ustalenie użytkownika)
     if (/oslabion|sredni/.test(s)) return '3';
-    if (/krytyczn|martw|zamier|zly|fatal/.test(s)) return '5';
+    if (/krytyczn|martw|zamier|fatal/.test(s)) return '5';
     if (/\bdobr/.test(s)) return '2';
     const n = integer(s);
     return n >= 1 && n <= 5 ? String(n) : null;
