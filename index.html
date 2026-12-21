@@ -253,8 +253,8 @@ details summary{cursor:pointer;color:var(--mut)}
 
   function cutting(text) {
     const s = fold(text);
-    if (/(do zachowania|zostaje|zostawiamy|nie wycinamy|nie do wyciecia|nie usuwamy)/.test(s)) return 'nie';
-    if (/(do wyciecia|wycinamy|do usuniecia|usuwamy|wyciac)/.test(s)) return 'tak';
+    if (/(do zachowania|zostaje|zostawiamy|nie wycinamy|nie do wyciecia|nie do wycinki|nie usuwamy|bez wycinki)/.test(s)) return 'nie';
+    if (/(do wyciecia|do wycinki|wycinka|wycinamy|do usuniecia|usuwamy|wyciac)/.test(s)) return 'tak';
     return yesNo(s);
   }
 
@@ -590,13 +590,16 @@ details summary{cursor:pointer;color:var(--mut)}
   // ---------- Kroki rozmowy ----------
   const isTree = c => c.rodzaj === 'drzewo';
   function steps(c) {
-    const list = [{key: 'rodzaj'}, {key: 'numer'}];
+    // Kolejność ustalona z użytkownikiem: rodzaj → pnie → stan → wycinka → numer → punkt → pomiary → gatunek → opis
+    const list = [{key: 'rodzaj'}];
+    if (isTree(c)) list.push({key: 'pnie'});
+    list.push({key: 'fitosanitarny'}, {key: 'wyciecie'}, {key: 'numer'}, {key: 'punkt'});
     if (isTree(c)) {
-      list.push({key: 'pnie'}, {key: 'obwod20'});
+      list.push({key: 'obwod20'});
       if (c.pnie.length > 1) c.pnie.forEach((_, i) => list.push({key: 'pien', idx: i}));
       else list.push({key: 'obwod130'});
     }
-    list.push({key: 'wysokosc'}, {key: c.rodzaj === 'krzew' ? 'powierzchnia' : 'korona'}, {key: 'fitosanitarny'}, {key: 'wyciecie'}, {key: 'nazwa'}, {key: 'punkt'}, {key: 'opis'}, {key: 'podsumowanie'});
+    list.push({key: 'wysokosc'}, {key: c.rodzaj === 'krzew' ? 'powierzchnia' : 'korona'}, {key: 'nazwa'}, {key: 'opis'}, {key: 'podsumowanie'});
     return list;
   }
   const same = (a, b) => a && b && a.key === b.key && (a.idx ?? -1) === (b.idx ?? -1);
@@ -609,18 +612,18 @@ details summary{cursor:pointer;color:var(--mut)}
 
   const QUESTIONS = {
     rodzaj: () => S.cards.length ? 'Drzewo czy krzew?' : 'Drzewo czy krzew? Po każdej odpowiedzi powiedz dalej, a jeśli się pomylisz, powiedz popraw.',
-    numer: c => `Numer ${kindWord(c)}? Proponuję ${nextNumber()}. Powiedz tak albo podaj numer.`,
-    pnie: () => 'Ile pni? Powiedz jeden albo liczbę pni.',
+    numer: c => `Numer ${kindWord(c)}?` + (S.cards.length ? ` Kolejny to ${nextNumber()}.` : ''),
+    pnie: () => 'Ile pni?',
     obwod20: () => 'Obwód na wysokości 20 centymetrów?',
     obwod130: () => 'Obwód na wysokości 130 centymetrów?',
     pien: (c, i) => `Pień ${c.numer}${P.stemLetter(i)}. Obwód na 130 centymetrach?`,
     wysokosc: c => `Wysokość ${kindWord(c)} w metrach?`,
     korona: () => 'Szerokość korony w metrach?',
     powierzchnia: () => 'Powierzchnia zakrzewienia w metrach kwadratowych?',
-    fitosanitarny: () => 'Stan fitosanitarny? Od jeden, bardzo dobry, do pięć, krytyczny.',
-    wyciecie: () => 'Do wycięcia? Tak czy nie?',
+    fitosanitarny: () => 'Stan fitosanitarny?',
+    wyciecie: () => 'Do wycinki? Tak czy nie?',
     nazwa: () => 'Gatunek? Powiedz nazwę albo pomiń.',
-    punkt: () => 'Punkt geodezyjny? Podaj numer albo pomiń.',
+    punkt: () => 'Numer punktu geodezyjnego?',
     opis: () => 'Opis terenowy? Powiedz uwagi albo pomiń.',
     podsumowanie: c => summaryText(c) + ' Powiedz zapisz albo popraw i nazwę pola.',
     zdjecia: () => 'Dotknij aparatu, żeby zrobić zdjęcie, albo powiedz następne drzewo.',
